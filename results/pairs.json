@@ -1,0 +1,240 @@
+{
+ "n": 23,
+ "sunny_brighter": 19,
+ "shady_brighter": 4,
+ "median_diff": 98.0,
+ "mean_diff": 92.26086956521739,
+ "p": 0.00095,
+ "pairs": [
+  {
+   "sunny": "日向山湖",
+   "shady": "日影山",
+   "sid": -946859473,
+   "hid": 2744507371,
+   "km": 1.41,
+   "m_sunny": 378,
+   "m_shady": 526,
+   "settle": false
+  },
+  {
+   "sunny": "日向平",
+   "shady": "日影平",
+   "sid": 8487396301,
+   "hid": 8487398360,
+   "km": 0.22,
+   "m_sunny": 486,
+   "m_shady": 448,
+   "settle": true
+  },
+  {
+   "sunny": "犬ころし場日向",
+   "shady": "奥田日影",
+   "sid": 8675081916,
+   "hid": 8675094276,
+   "km": 2.85,
+   "m_sunny": 432,
+   "m_shady": 426,
+   "settle": true
+  },
+  {
+   "sunny": "犬ころし場日向",
+   "shady": "上栗尾日影",
+   "sid": 8675081916,
+   "hid": 8675094332,
+   "km": 1.99,
+   "m_sunny": 432,
+   "m_shady": 82,
+   "settle": true
+  },
+  {
+   "sunny": "利根町日向南郷",
+   "shady": "利根町日影南郷",
+   "sid": 8813538901,
+   "hid": 8813556933,
+   "km": 0.74,
+   "m_sunny": 382,
+   "m_shady": 284,
+   "settle": true
+  },
+  {
+   "sunny": "日向",
+   "shady": "日影",
+   "sid": 8858720498,
+   "hid": 8858720497,
+   "km": 0.1,
+   "m_sunny": 558,
+   "m_shady": 544,
+   "settle": true
+  },
+  {
+   "sunny": "日当山",
+   "shady": "日影山 provisional",
+   "sid": 10879646909,
+   "hid": 10889863658,
+   "km": 1.25,
+   "m_sunny": 548,
+   "m_shady": 406,
+   "settle": false
+  },
+  {
+   "sunny": "日向大左右",
+   "shady": "日陰大左右",
+   "sid": 12753775828,
+   "hid": 12753775827,
+   "km": 0.46,
+   "m_sunny": 438,
+   "m_shady": 488,
+   "settle": true
+  },
+  {
+   "sunny": "小日向",
+   "shady": "日影",
+   "sid": 12803376570,
+   "hid": 12803376580,
+   "km": 2.28,
+   "m_sunny": 438,
+   "m_shady": 482,
+   "settle": true
+  },
+  {
+   "sunny": "日向",
+   "shady": "日蔭",
+   "sid": 13088573026,
+   "hid": 13088573027,
+   "km": 0.31,
+   "m_sunny": 284,
+   "m_shady": 312,
+   "settle": true
+  },
+  {
+   "sunny": "日向",
+   "shady": "日影",
+   "sid": 13088573056,
+   "hid": 13088573057,
+   "km": 0.22,
+   "m_sunny": 418,
+   "m_shady": 208,
+   "settle": true
+  },
+  {
+   "sunny": "日向",
+   "shady": "間日影",
+   "sid": 13088573056,
+   "hid": 13088573059,
+   "km": 1.28,
+   "m_sunny": 418,
+   "m_shady": 238,
+   "settle": true
+  },
+  {
+   "sunny": "日向ゼ",
+   "shady": "寺バタ日蔭",
+   "sid": 13533681079,
+   "hid": 13533680858,
+   "km": 1.73,
+   "m_sunny": 450,
+   "m_shady": 326,
+   "settle": true
+  },
+  {
+   "sunny": "日向林",
+   "shady": "中尾日蔭",
+   "sid": 13535698092,
+   "hid": 13535742288,
+   "km": 0.94,
+   "m_sunny": 400,
+   "m_shady": 336,
+   "settle": true
+  },
+  {
+   "sunny": "日向原",
+   "shady": "沢戸日蔭",
+   "sid": 13539956209,
+   "hid": 13535923605,
+   "km": 0.57,
+   "m_sunny": 448,
+   "m_shady": 188,
+   "settle": true
+  },
+  {
+   "sunny": "中沢日向",
+   "shady": "中沢入日蔭",
+   "sid": 13539134640,
+   "hid": 13539134641,
+   "km": 0.11,
+   "m_sunny": 334,
+   "m_shady": 202,
+   "settle": true
+  },
+  {
+   "sunny": "中沢日向岩小屋",
+   "shady": "ドッコ日蔭",
+   "sid": 13539181657,
+   "hid": 13539181888,
+   "km": 0.38,
+   "m_sunny": 398,
+   "m_shady": 396,
+   "settle": true
+  },
+  {
+   "sunny": "日向原",
+   "shady": "大洋日蔭",
+   "sid": 13539956209,
+   "hid": 13539941999,
+   "km": 0.81,
+   "m_sunny": 448,
+   "m_shady": 314,
+   "settle": true
+  },
+  {
+   "sunny": "小野日向谷",
+   "shady": "小野日陰川",
+   "sid": -58640811,
+   "hid": -58630240,
+   "km": 2.91,
+   "m_sunny": 440,
+   "m_shady": 342,
+   "settle": false
+  },
+  {
+   "sunny": "小野日向谷",
+   "shady": "小野日陰川",
+   "sid": -58640811,
+   "hid": -58638698,
+   "km": 1.55,
+   "m_sunny": 440,
+   "m_shady": 394,
+   "settle": false
+  },
+  {
+   "sunny": "日向川",
+   "shady": "日影川",
+   "sid": -60512209,
+   "hid": -60513381,
+   "km": 0.48,
+   "m_sunny": 474,
+   "m_shady": 364,
+   "settle": false
+  },
+  {
+   "sunny": "日向川",
+   "shady": "日影島川",
+   "sid": -60658334,
+   "hid": -60658285,
+   "km": 1.73,
+   "m_sunny": 312,
+   "m_shady": 204,
+   "settle": false
+  },
+  {
+   "sunny": "日向沢",
+   "shady": "日影沢",
+   "sid": -90409354,
+   "hid": -90427553,
+   "km": 2.3,
+   "m_sunny": 368,
+   "m_shady": 92,
+   "settle": false
+  }
+ ]
+}

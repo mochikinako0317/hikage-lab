@@ -1,3 +1,4 @@
+import os
 """GSI elevation tiles (dem_png, DEM10B-derived) -> numpy mosaic in Web-Mercator pixel space.
 
 Tile encoding: x = R*65536 + G*256 + B; h = x*0.01 m (x < 2^23), (x - 2^24)*0.01 (x > 2^23), no data at 2^23 (sea) -> 0.
@@ -37,7 +38,23 @@ def tile(z, x, y):
     miss = f.with_suffix(".none")
     if miss.exists():
         return None
-    if not f.exists():
+    for _ in range(2):
+        if not f.exists():
+            if _fetch(z, x, y, f, miss) is None:
+                return None
+        try:
+            a = np.asarray(Image.open(f).convert("RGB")).astype(np.int64)
+            break
+        except Exception:      # a partial file from an older, non-atomic writer: fetch again
+            f.unlink(missing_ok=True)
+    else:
+        raise RuntimeError(f"tile {z}/{x}/{y} unreadable")
+    return _decode(a)
+
+
+def _fetch(z, x, y, f, miss):
+    """Download one tile; write atomically (several worker processes share the cache)."""
+    if True:
         f.parent.mkdir(parents=True, exist_ok=True)
         for attempt in range(4):
             try:
@@ -52,8 +69,13 @@ def tile(z, x, y):
             miss.touch()
             return None
         r.raise_for_status()
-        f.write_bytes(r.content)
-    a = np.asarray(Image.open(f).convert("RGB")).astype(np.int64)
+        tmp = f.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_bytes(r.content)
+        os.replace(tmp, f)
+        return True
+
+
+def _decode(a):
     v = (a[..., 0] << 16) + (a[..., 1] << 8) + a[..., 2]
     h = np.where(v < 2 ** 23, v, v - 2 ** 24).astype(np.float32) * 0.01
     h[v == 2 ** 23] = 0.0

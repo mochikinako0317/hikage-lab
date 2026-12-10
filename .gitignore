@@ -2,4 +2,8 @@
 data/raw/
 __pycache__/
 results/*.log
-web/dist/data.json
+data/places.json
+results/stage1.csv
+data/*_lim150.json
+results/*_lim150.csv
+data/buildings_osm.json

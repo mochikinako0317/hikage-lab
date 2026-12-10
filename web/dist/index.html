@@ -61,7 +61,7 @@ button{font:inherit;color:inherit}
 .zoom button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .zoom #zr{font-size:13px}
 .legend{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub);margin-top:8px;flex-wrap:wrap}
-.ramp{width:180px;height:10px;border-radius:5px;background:linear-gradient(90deg,#1c1f4a,#5a3d8a,#c0567a,#f2b134)}
+.ramp{width:180px;height:10px;border-radius:5px;background:linear-gradient(90deg,#14103c,#6a288c,#d6465a,#fabe3c)}
 .list{border-top:1px solid var(--rule);max-height:560px;overflow-y:auto}
 .row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;padding:9px 4px;border:0;border-bottom:1px solid var(--rule);cursor:pointer;background:none;width:100%;text-align:left;min-height:44px;align-items:center}
 .row:hover{background:var(--panel)}
@@ -74,6 +74,16 @@ input[type=search]{font:inherit;font-size:16px;width:100%;padding:10px 12px;bord
 .cm i{display:block;height:18px;border-radius:3px}
 .cm span:last-child{white-space:nowrap;text-align:right}
 .note{font-size:14px;color:var(--sub)}
+.lab{font-weight:700;margin:0}
+.big{display:block;font:800 clamp(34px,4vw,48px)/1 "Shippori Mincho B1",serif}
+#nnote>span{display:block;color:var(--sub);font-size:14px;margin:4px 0 12px}
+.pairs{display:grid;gap:6px}
+.pr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:0;cursor:pointer;text-align:left}
+.pr>span{padding:8px 10px;min-height:44px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pr>span:first-child{border-right:1px solid var(--rule)}
+.pr>span:hover{background:var(--panel)}
+.pr b{font-weight:700;white-space:nowrap;font-size:14px}
+.pr:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .chk>div{display:flex;flex-wrap:wrap;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
 .chk b{flex:1 1 100%;font-weight:700}
 .chk span{color:var(--sub);white-space:nowrap}
@@ -90,7 +100,7 @@ svg text{font-family:"Zen Kaku Gothic New",sans-serif}
   <div class="top">
     <div>
       <h1>日の当たらない里</h1>
-      <p class="lead" id="lead">冬至の日、山にさえぎられて太陽が届かない集落はあるのか。全国の集落の南の山並みを地形データから描き、太陽の通り道と重ねました。</p>
+      <p class="lead" id="lead">冬至の日、山や崖にさえぎられて太陽が家に届かない集落はどこにあるのか。全国の地名から候補を絞り、家 1 棟ずつで南の山並みと太陽の通り道を重ねました。いちばん暗かったのは山奥の谷ではなく、北海道の崖の下の浜でした。</p>
     </div>
     <div class="figs" id="figs"></div>
   </div>
@@ -107,13 +117,14 @@ svg text{font-family:"Zen Kaku Gothic New",sans-serif}
 
 <section class="band"><div class="wrap two">
   <div>
-    <h2>冬至に日が短い集落の地図</h2>
+    <h2>いちばん暗いのは、崖の下の浜</h2>
+    <p id="finding"></p>
     <div class="mapbox"><canvas id="map" width="980" height="560" aria-label="集落の地図。色は冬至の日に日が当たる時間"></canvas><div class="zoom"><button id="zi" aria-label="拡大">＋</button><button id="zo" aria-label="縮小">−</button><button id="zr" aria-label="全体を表示">全体</button></div></div>
-    <div class="legend"><span>冬至の日照</span><span>0 分</span><span class="ramp"></span><span>4 時間以上</span></div>
+    <div class="legend"><span>真ん中の家の冬至の日照</span><span>0 分</span><span class="ramp"></span><span>4 時間以上</span></div>
     <p class="note" id="mapnote"></p>
   </div>
   <div>
-    <h2>日が短い順</h2>
+    <h2>真ん中の家の日照が短い順</h2>
     <input type="search" id="q" placeholder="集落名で探す（例：日影、谷）" aria-label="集落名で探す">
     <div class="list" id="list"></div>
   </div>
@@ -126,7 +137,7 @@ svg text{font-family:"Zen Kaku Gothic New",sans-serif}
     <div class="cmp" id="cmp"></div>
   </div>
   <div>
-    <p class="note" id="nnote"></p>
+    <div id="nnote"></div>
     <h2 style="margin-top:18px">計算の確かめ</h2>
     <div class="chk">
       <div><b>東京（平地）冬至の日の出・日の入り</b><span>記録 6:47・16:32</span><span>計算 6:47・16:32</span></div>
@@ -138,8 +149,8 @@ svg text{font-family:"Zen Kaku Gothic New",sans-serif}
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <p>データ：集落は © OpenStreetMap contributors（ODbL）の地名点（村・集落・字など）。標高は国土地理院の標高タイル（DEM10B 由来、近くはズーム 12〜13、遠くはズーム 11）。海外の検証は AWS Terrain Tiles。太陽の位置は NOAA の計算式。</p>
-  <p>限界：地形だけで、建物・木・雲は入れていません。地名点の位置は集落の中心の目安で、家ごとの日当たりは数十 m で変わります。山の稜線は 30 km 先まで、方位は 1 度刻みで調べています。</p>
+  <p>データ：地名と建物は © OpenStreetMap contributors（ODbL）、建物は国土地理院ベクトルタイルでも補いました。標高は国土地理院の標高タイル（近くはズーム 13、遠くはズーム 11）。海外の検証は AWS Terrain Tiles。太陽の位置は NOAA の計算式。</p>
+  <p>限界：地形だけで、建物どうしの影・木・雲は入れていません。家は地名点から 400 m 以内の近い順に最大 60 棟です。全国の地名点をまず粗く調べ、冬至の日照が 4 時間に満たなかった所だけを家ごとに調べたため、見落としがありえます。山並みは 30 km 先まで、方位は 1 度刻みです。</p>
 </div></footer>
 
 <script>
@@ -207,7 +218,7 @@ function drawPano(){
   const md=`${date[1]}月${date[2]}日`;
   $("dlab").textContent=md;
   $("cres").textContent=r.lit===0?`${md}：日が当たらない`:`${md}：日が当たるのは ${hm(r.lit)}（${clock(r.first)}〜${clock(r.last)}）`;
-  $("cmeta").textContent=`${s.k}・標高 ${s.g} m・山がなければ ${hm(r.day)}`+(s.nd>0?`・冬に日が当たらない日 ${s.nd} 日`:"");
+  $("cmeta").textContent=(s.nb?`家 ${s.nb} 棟のうち ${s.n0} 棟は冬至に日が当たらない・下は真ん中の家から見た南`:`${s.k}・標高 ${s.g} m`)+`・山がなければ ${hm(r.day)}`+(s.nd>0?`・冬に日が当たらない日 ${s.nd} 日`:"");
 }
 const roP=new ResizeObserver(drawPano);roP.observe(pano);
 $("day").addEventListener("input",drawPano);
@@ -227,20 +238,20 @@ const Z={s:1,tx:0,ty:0};
 function base(){const m=D.map,k=Math.cos((m.lat0+m.lat1)/2*Math.PI/180),W=cv.width,H=Math.round(W*(m.lat1-m.lat0)/((m.lon1-m.lon0)*k));return{W,H,bx:lon=>(lon-m.lon0)/(m.lon1-m.lon0)*W,by:lat=>(m.lat1-lat)/(m.lat1-m.lat0)*H}}
 function clampZ(){const B=base();Z.s=Math.min(10,Math.max(1,Z.s));Z.tx=Math.min(0,Math.max(B.W-B.W*Z.s,Z.tx));Z.ty=Math.min(0,Math.max(B.H-B.H*Z.s,Z.ty));cv.classList.toggle("zoomed",Z.s>1.001)}
 function zoomAt(f,px,py){const s0=Z.s;Z.s=Math.min(10,Math.max(1,Z.s*f));const r=Z.s/s0;Z.tx=px-(px-Z.tx)*r;Z.ty=py-(py-Z.ty)*r;clampZ();drawMap()}
-const ramp=m=>{const t=Math.min(1,m/240),c=[[28,31,74],[90,61,138],[192,86,122],[242,177,52]],u=t*3,i=Math.min(2,Math.floor(u)),f=u-i,a=c[i],b=c[i+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
+const ramp=m=>{const t=Math.min(1,m/240),c=[[20,16,60],[106,40,140],[214,70,90],[250,190,60]],u=t*3,i=Math.min(2,Math.floor(u)),f=u-i,a=c[i],b=c[i+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
 function drawMap(){
   if(!D||!img.complete)return;
   const B=base();if(cv.height!==B.H)cv.height=B.H;
   cx.fillStyle="#d6e2e8";cx.fillRect(0,0,B.W,B.H);cx.imageSmoothingQuality="high";
   cx.drawImage(img,Z.tx,Z.ty,B.W*Z.s,B.H*Z.s);
-  const X=lon=>B.bx(lon)*Z.s+Z.tx,Y=lat=>B.by(lat)*Z.s+Z.ty,r=2.2+Math.min(3,(Z.s-1)*.5);
+  const X=lon=>B.bx(lon)*Z.s+Z.tx,Y=lat=>B.by(lat)*Z.s+Z.ty,r=4+Math.min(3,(Z.s-1)*.5);
   const order=D.order;
-  for(const i of order){const p=D.pts[i],x=X(p.x),y=Y(p.y);if(x<-5||y<-5||x>B.W+5||y>B.H+5)continue;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=ramp(p.m);cx.fill()}
+  for(const i of order){const p=D.pts[i];if(p.s&&p!==cur)continue;const x=X(p.x),y=Y(p.y);if(x<-5||y<-5||x>B.W+5||y>B.H+5)continue;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=ramp(p.m);cx.fill();cx.lineWidth=1.2;cx.strokeStyle="rgba(255,255,255,.9)";cx.stroke()}
   if(cur){const x=X(cur.x),y=Y(cur.y);cx.beginPath();cx.arc(x,y,r+7,0,7);cx.lineWidth=3;cx.strokeStyle="#111";cx.stroke();cx.lineWidth=1.5;cx.strokeStyle="#fff";cx.stroke()}
 }
 const ptrs=new Map();let drag=null,pinch=null;
 const cpos=e=>{const b=cv.getBoundingClientRect(),k=cv.width/b.width;return[(e.clientX-b.left)*k,(e.clientY-b.top)*k]};
-function hit(mx,my){const B=base(),k=cv.width/cv.getBoundingClientRect().width;let best=-1,bd=(14*k)**2;D.pts.forEach((p,i)=>{const d=(B.bx(p.x)*Z.s+Z.tx-mx)**2+(B.by(p.y)*Z.s+Z.ty-my)**2;if(d<bd){bd=d;best=i}});return best}
+function hit(mx,my){const B=base(),k=cv.width/cv.getBoundingClientRect().width;let best=-1,bd=(14*k)**2;D.pts.forEach((p,i)=>{if(p.s)return;const d=(B.bx(p.x)*Z.s+Z.tx-mx)**2+(B.by(p.y)*Z.s+Z.ty-my)**2;if(d<bd){bd=d;best=i}});return best}
 cv.addEventListener("wheel",e=>{if(!D)return;e.preventDefault();const[px,py]=cpos(e);zoomAt(Math.exp(-e.deltaY*0.0015),px,py)},{passive:false});
 cv.addEventListener("dblclick",e=>{if(!D)return;const[px,py]=cpos(e);zoomAt(2,px,py)});
 cv.addEventListener("pointerdown",e=>{if(!D)return;ptrs.set(e.pointerId,cpos(e));if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:Z.s};drag=null}else if(ptrs.size===1){const[px,py]=cpos(e);drag={x:px,y:py,tx:Z.tx,ty:Z.ty,moved:false,touch:e.pointerType==="touch"}}});
@@ -256,24 +267,33 @@ function centerOn(p){if(Z.s<=1.001)return;const B=base(),x=B.bx(p.x)*Z.s+Z.tx,y=
 function renderList(){
   const q=$("q").value.trim();
   const rows=D.rank.map((i,r)=>[i,r]).filter(([i])=>!q||D.pts[i].n.includes(q));
-  $("list").innerHTML=rows.slice(0,shown).map(([i,r])=>{const p=D.pts[i];return`<button class="row" data-i="${i}"><span class="k">${r+1}</span><span>${esc(p.n)}<small>${esc(p.k)}・標高 ${p.g} m</small></span><span class="r">${p.m===0?"日が当たらない":hm(p.m)}</span></button>`}).join("")+(rows.length>shown?`<button class="row" id="more"><span></span><span>もっと見る</span><span></span></button>`:"")||`<p class="note" style="padding:10px 4px">見つかりません。別の書き方で探してください。</p>`;
+  $("list").innerHTML=rows.slice(0,shown).map(([i,r])=>{const p=D.pts[i];return`<button class="row" data-i="${i}"><span class="k">${r+1}</span><span>${esc(p.n)}<small>家 ${p.nb} 棟のうち日陰 ${p.n0} 棟</small></span><span class="r">${p.m===0?"日が当たらない":hm(p.m)}</span></button>`}).join("")+(rows.length>shown?`<button class="row" id="more"><span></span><span>もっと見る</span><span></span></button>`:"")||`<p class="note" style="padding:10px 4px">見つかりません。別の書き方で探してください。</p>`;
 }
 $("q").addEventListener("input",()=>{shown=60;renderList()});
 $("list").addEventListener("click",e=>{if(e.target.closest("#more")){shown+=100;renderList();return}const b=e.target.closest("[data-i]");if(b)pick(+b.dataset.i,true)});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)pick(+b.dataset.i,false)});
-$("cmp").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)pick(+b.dataset.i,true)});
+$("nnote").addEventListener("click",e=>{const b=e.target.closest(".pr");if(!b)return;const half=e.target.closest(".pr>span");pick(+(half&&half===b.lastElementChild?b.dataset.b:b.dataset.a),true)});
 
 function render(){
   const M=D.meta;
-  $("figs").innerHTML=`<div class="fg"><b>${M.n_all.toLocaleString()}</b><span>調べた集落</span></div><div class="fg"><b class="s">${M.n_zero}</b><span>冬至に日が当たらない</span></div><div class="fg"><b>${M.n_lt60}</b><span>冬至の日照 1 時間未満</span></div>`;
-  $("mapnote").textContent=M.mapnote;
+  $("figs").innerHTML=`<div class="fg"><b>${M.n_points.toLocaleString()}</b><span>調べた地名</span></div><div class="fg"><b class="s">${M.n_houses0.toLocaleString()}</b><span>冬至に日が当たらない家</span></div><div class="fg"><b>${M.n_half}</b><span>家の半分以上が日陰の集落</span></div>`;
+  const dk=D.rank.filter(j=>D.pts[j].m===0).map(j=>D.pts[j].n);
+  $("finding").textContent=`冬至の日、真ん中の家にも日が当たらない集落は ${dk.length} つ（${dk.join("・")}）。どれも北海道の海辺で、家のすぐ南 60〜140 m に高さ 50〜100 m ほどの崖が迫り、正午でも 22〜25 度しか昇らない冬の太陽をさえぎります。本州・四国・九州の山あいの集落は、いちばん暗い所でも冬至に 1 時間半ほどは日が差していました。`;
+  $("mapnote").textContent=`日が短い候補の ${M.n_settle.toLocaleString()} 集落で、家 ${M.n_houses.toLocaleString()} 棟を 1 棟ずつ調べました。色は真ん中の家の日照。`;
   const ex=D.examples;
   $("chips").innerHTML=ex.map(([i,l])=>`<button class="chip" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join("");
   const N=D.names;
   if(N){
-    const row=(lab,v,col,note)=>`<div class="cm"><span>${esc(lab)}</span><i style="width:${Math.min(100,v/N.scale*100)}%;background:${col}"></i><span>${hm(v)}${note?"":""}</span></div>`;
-    $("cmp").innerHTML=row("日向など",N.med_sunny,"var(--sun)")+row("日影など",N.med_shady,"#5a3d8a")+row("その近所（日向）",N.ctrl_sunny,"#c9ced8")+row("その近所（日影）",N.ctrl_shady,"#c9ced8");
-    $("nnote").textContent=N.note;
+    const sc=Math.max(N.mean_sunny,N.ctrl_sunny,N.mean_shady,N.ctrl_shady)*1.08;
+    const row=(lab,v,col)=>`<div class="cm"><span>${lab}</span><i style="width:${v/sc*100}%;background:${col}"></i><span>${hm(v)}</span></div>`;
+    const d1=Math.round(N.ctrl_shady-N.mean_shady),d2=Math.round(N.mean_sunny-N.ctrl_sunny);
+    const P=N.pairs;
+    $("cmp").innerHTML=`<p class="lab">冬至の日照（平均）</p>`+row("日影の集落",N.mean_shady,"#5a3d8a")+row("その近所",N.ctrl_shady,"#c9ced8")
+      +`<p class="note">「日影」の ${N.n_shady} 集落は、すぐ近くの集落より平均 ${d1} 分短い。</p>`
+      +row("日向の集落",N.mean_sunny,"var(--sun)")+row("その近所",N.ctrl_sunny,"#c9ced8")
+      +`<p class="note">「日向」の ${N.n_sunny} 集落は、近所と${Math.abs(d2)<15?"ほとんど変わらない":d2>0?`比べて ${d2} 分長い`:`比べて ${-d2} 分短い`}。</p>`;
+    $("nnote").innerHTML=`<b class="big">${P.win} / ${P.n}</b><span>3 km 以内で向かい合う「日向」と「日影」の組のうち、日向のほうが日が長い組</span>`
+      +`<div class="pairs">${P.list.slice(0,8).map(([a,b,k])=>`<button class="pr" data-a="${a}" data-b="${b}"><span>${esc(D.pts[a].n)}<b>${hm(D.pts[a].m)}</b></span><span>${esc(D.pts[b].n)}<b>${hm(D.pts[b].m)}</b></span></button>`).join("")}</div>`;
   }
   renderList();
   const h=location.hash.match(/^#p(\d+)$/);

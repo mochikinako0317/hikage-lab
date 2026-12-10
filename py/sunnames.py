@@ -1,7 +1,9 @@
 """Do 日向 (sunny side) and 日影 (shady side) place names match winter sunshine?  Pre-specified before results.
 
-Sites: OSM features named with a SUNNY word (日向 ひなた 日当 陽当 向陽) or a SHADY word (日影 日陰 日蔭 ひかげ).
-  - primary: settlements (place=*); secondary: every kind except roads/railways/amenities named after a place.
+Sites: OSM features named with a SUNNY word (日向 ひなた 日当 陽当) or a SHADY word (日影 日陰 日蔭 ひかげ).
+  - primary: settlements (place=*); secondary: settlements + streams/springs + mountains (natural names).
+    (Decided after looking at names only, before any sunshine result: 'other' features were parks, flats and shops,
+    and 向陽 is a modern auspicious name (向陽台 housing estates), so both were left out.)
   - 日向 in Miyazaki prefecture is mostly the old province name (ひゅうが: 日向市, 日向灘...), so 日向 features inside
     Miyazaki are dropped; names with 日向市/日向灘/日向国/日向街道 anywhere are dropped too.
   - names containing both kinds of word are dropped; the same name within 1 km is one site.
@@ -18,7 +20,7 @@ import json, pathlib, re, sys
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SUNNY = re.compile("日向|ひなた|日当|陽当|向陽")
+SUNNY = re.compile("日向|ひなた|日当|陽当")
 SHADY = re.compile("日影|日陰|日蔭|ひかげ")
 DROP = re.compile("日向市|日向灘|日向国|日向街道|日向路")
 MIYAZAKI = (130.68, 31.35, 131.9, 32.85)
@@ -77,7 +79,7 @@ def report():
     s2 = pd.read_csv(ROOT / "results/stage2.csv").drop_duplicates("id").set_index("id")
     sun = s2.sun_min.to_dict()
     out = {}
-    for scope, keep in (("settlement", lambda s: s["kind"] == "settlement"), ("all", lambda s: True)):
+    for scope, keep in (("settlement", lambda s: s["kind"] == "settlement"), ("natural", lambda s: s["kind"] != "other")):
         rows = [s for s in S if keep(s) and s["id"] in sun]
         a = np.array([sun[s["id"]] for s in rows if s["group"] == "sunny"])
         b = np.array([sun[s["id"]] for s in rows if s["group"] == "shady"])

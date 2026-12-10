@@ -1,0 +1,40 @@
+{
+ "settlement": {
+  "n_sunny": 114,
+  "n_shady": 46,
+  "med_sunny": 522.0,
+  "med_shady": 400.0,
+  "mean_sunny": 491.17543859649123,
+  "mean_shady": 378.2173913043478,
+  "p_mw": 4.7458469667619234e-08,
+  "sunny_vs_neigh": {
+   "n": 113,
+   "mean_diff": 6.5528936648405685,
+   "p": 0.2494
+  },
+  "shady_vs_neigh": {
+   "n": 46,
+   "mean_diff": -39.01221532091096,
+   "p": 0.01035
+  }
+ },
+ "natural": {
+  "n_sunny": 228,
+  "n_shady": 123,
+  "med_sunny": 493.0,
+  "med_shady": 388.0,
+  "mean_sunny": 456.89473684210526,
+  "mean_shady": 368.390243902439,
+  "p_mw": 1.0217943904878701e-08,
+  "sunny_vs_neigh": {
+   "n": 220,
+   "mean_diff": -16.441807359307358,
+   "p": 0.02305
+  },
+  "shady_vs_neigh": {
+   "n": 116,
+   "mean_diff": -52.1234126984127,
+   "p": 0.0
+  }
+ }
+}
