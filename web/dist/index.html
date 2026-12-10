@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日の当たらない里</title>
+<meta name="claude:search" content="冬至の日、山にさえぎられて太陽が届かない日本の集落を、全国の地形データから探した地図と図。集落を選ぶと南の山並みに太陽の通り道が重なり、日付を動かすとその日に日が当たる時間が分かる。「日向」「日影」という地名が本当に日当たりを表しているかも比べている。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer with real data; quiet winter light
+   IDEA a sundial drawn on the mountain skyline: the low winter sun sliding behind ridges, like a 日影 survey sheet
+   PICTURE the southern skyline of the chosen village with the sun's path for a chosen date; lit and hidden stretches
+   COLOUR deep winter-dusk ground for the picture band, warm sun gold as the one accent, snow white text; page white below
+   TYPE Shippori Mincho B1 for titles + Zen Kaku Gothic New for text
+   LAYOUT title and figures across the dark band, the skyline full width beneath with the date control; map + list; findings */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141c);--ink:light-dark(#1b2230,#e7ebf2);--sub:light-dark(#5b6575,#9aa5b6);--rule:light-dark(#dfe3ea,#283142);--panel:light-dark(#f4f6f9,#171d29);--night:#141b2b;--night2:#25304a;--ridge:#0b1020;--sun:#f2b134;--sunpale:#f7d99a;--cold:#7f95c9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Shippori Mincho B1",serif;font-weight:800;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,54px)}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:68ch}
+.hero{background:linear-gradient(var(--night),var(--night2));color:#eef1f7}
+.hero .lead{color:#c3cbe0;margin-top:12px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.fg b{display:block;font:800 clamp(26px,2.9vw,38px)/1 "Shippori Mincho B1",serif;white-space:nowrap;color:#fff}
+.fg b.s{color:var(--sun)}
+.fg span{font-size:14px;color:#b6bfd6}
+.sky{margin-top:26px;border-radius:4px;overflow:hidden;background:linear-gradient(#3a4a72,#8e9cc4 70%,#c9b9a6)}
+.pfig{position:relative;height:clamp(250px,34vw,420px)}
+.pfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;padding:12px 2px 0}
+.cap .nm{font:800 24px/1.2 "Shippori Mincho B1",serif;color:#fff}
+.cap .meta{color:#b6bfd6;font-size:15px}
+.cap .res{font-weight:700;color:var(--sun)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
+.ctl label{font-size:15px;color:#d6dcec;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1 1 260px;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#55618a,var(--sun) 50%,#55618a)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#55618a,var(--sun) 50%,#55618a)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--sun);border:3px solid #fff;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--sun);border:3px solid #fff}
+input[type=range]:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.date{font:800 20px/1 "Shippori Mincho B1",serif;color:#fff;white-space:nowrap;min-width:6.5em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;color:inherit}
+.chip{min-height:44px;padding:6px 14px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#eef1f7;border-radius:22px;cursor:pointer}
+.chip:hover{border-color:#fff}.chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--sun);color:#1b2230;border-color:var(--sun)}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+.mapbox{position:relative;border:1px solid var(--rule);background:var(--panel);overflow:hidden}
+.mapbox canvas{display:block;width:100%;height:auto;cursor:grab;touch-action:pan-y}
+.mapbox canvas.zoomed{touch-action:none}.mapbox canvas.drag{cursor:grabbing}
+.zoom{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);font-size:22px;line-height:1;cursor:pointer}
+.zoom button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.zoom #zr{font-size:13px}
+.legend{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub);margin-top:8px;flex-wrap:wrap}
+.ramp{width:180px;height:10px;border-radius:5px;background:linear-gradient(90deg,#1c1f4a,#5a3d8a,#c0567a,#f2b134)}
+.list{border-top:1px solid var(--rule);max-height:560px;overflow-y:auto}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;padding:9px 4px;border:0;border-bottom:1px solid var(--rule);cursor:pointer;background:none;width:100%;text-align:left;min-height:44px;align-items:center}
+.row:hover{background:var(--panel)}
+.row .k{color:var(--sub);font-size:14px;text-align:right}
+.row small{color:var(--sub);font-size:13px;display:block}
+.row .r{white-space:nowrap;font-size:14px;text-align:right}
+input[type=search]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+.cmp{display:grid;gap:16px}
+.cm{display:grid;grid-template-columns:7em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:15px}
+.cm i{display:block;height:18px;border-radius:3px}
+.cm span:last-child{white-space:nowrap;text-align:right}
+.note{font-size:14px;color:var(--sub)}
+.chk>div{display:flex;flex-wrap:wrap;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.chk b{flex:1 1 100%;font-weight:700}
+.chk span{color:var(--sub);white-space:nowrap}
+footer{font-size:14px;color:var(--sub)}
+footer a{color:inherit}
+.load{color:#b6bfd6;font-size:14px;min-height:1.4em}
+svg text{font-family:"Zen Kaku Gothic New",sans-serif}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ramp{width:110px}.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cm{grid-template-columns:5.5em minmax(0,1fr) 5.5em;font-size:14px}.cap .nm{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>日の当たらない里</h1>
+      <p class="lead" id="lead">冬至の日、山にさえぎられて太陽が届かない集落はあるのか。全国の集落の南の山並みを地形データから描き、太陽の通り道と重ねました。</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="sky"><div class="pfig"><svg id="pano" role="img" aria-label="選んだ集落から南を見た山並みと太陽の通り道"></svg></div></div>
+  <div class="cap"><span class="nm" id="cnm">読み込み中…</span><span class="meta" id="cmeta"></span><span class="res" id="cres"></span></div>
+  <div class="ctl">
+    <label for="day">日付</label>
+    <input type="range" id="day" min="0" max="181" value="82" step="1" aria-label="日付（10月1日から3月31日）">
+    <span class="date" id="dlab">12月22日</span>
+  </div>
+  <div class="load" id="load"></div>
+  <div class="chips" id="chips"></div>
+</div></header>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>冬至に日が短い集落の地図</h2>
+    <div class="mapbox"><canvas id="map" width="980" height="560" aria-label="集落の地図。色は冬至の日に日が当たる時間"></canvas><div class="zoom"><button id="zi" aria-label="拡大">＋</button><button id="zo" aria-label="縮小">−</button><button id="zr" aria-label="全体を表示">全体</button></div></div>
+    <div class="legend"><span>冬至の日照</span><span>0 分</span><span class="ramp"></span><span>4 時間以上</span></div>
+    <p class="note" id="mapnote"></p>
+  </div>
+  <div>
+    <h2>日が短い順</h2>
+    <input type="search" id="q" placeholder="集落名で探す（例：日影、谷）" aria-label="集落名で探す">
+    <div class="list" id="list"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2 id="nh">「日向」と「日影」</h2>
+    <p id="ntext">山あいには、谷をはさんで「日向（ひなた）」と「日影（ひかげ）」という集落が向かい合っていることがあります。名前どおりに日当たりが違うのかを、冬至の日照で比べました。</p>
+    <div class="cmp" id="cmp"></div>
+  </div>
+  <div>
+    <p class="note" id="nnote"></p>
+    <h2 style="margin-top:18px">計算の確かめ</h2>
+    <div class="chk">
+      <div><b>東京（平地）冬至の日の出・日の入り</b><span>記録 6:47・16:32</span><span>計算 6:47・16:32</span></div>
+      <div><b>ヴィガネッラ（イタリア）日が差さない期間</b><span>記録 11/11〜2/2（83 日）</span><span>計算 11/10〜1/31（83 日）</span></div>
+      <div><b>リューカン（ノルウェー）町の広場</b><span>記録 9 月下旬〜3 月中旬</span><span>計算 9/29〜3/14</span></div>
+    </div>
+    <p class="note">ヴィガネッラとリューカンは、冬に日が差さないため鏡を山に据えて広場を照らしている村と町です。地点を 100 m ずらすと日数は 65〜104 日まで変わり、谷底の日照は場所にとても敏感です。</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>データ：集落は © OpenStreetMap contributors（ODbL）の地名点（村・集落・字など）。標高は国土地理院の標高タイル（DEM10B 由来、近くはズーム 12〜13、遠くはズーム 11）。海外の検証は AWS Terrain Tiles。太陽の位置は NOAA の計算式。</p>
+  <p>限界：地形だけで、建物・木・雲は入れていません。地名点の位置は集落の中心の目安で、家ごとの日当たりは数十 m で変わります。山の稜線は 30 km 先まで、方位は 1 度刻みで調べています。</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D=null,cur=null,sel=-1,shown=60;
+const AZ0=100,NAZ=161;
+
+/* NOAA solar position (same formulas as the analysis) */
+function jd(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunpos(lat,lon,h,date){
+  const J=jd(date[0],date[1],date[2])+(h-9)/24,T=(J-2451545)/36525,rad=Math.PI/180;
+  const L0=((280.46646+T*(36000.76983+0.0003032*T))%360+360)%360,M=357.52911+T*(35999.05029-0.0001537*T),e=0.016708634-T*(0.000042037+0.0000001267*T),Mr=M*rad;
+  const C=Math.sin(Mr)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mr)*(0.019993-0.000101*T)+Math.sin(3*Mr)*0.000289;
+  const om=125.04-1934.136*T,lam=L0+C-0.00569-0.00478*Math.sin(om*rad);
+  const eps0=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60,eps=eps0+0.00256*Math.cos(om*rad);
+  const dec=Math.asin(Math.sin(eps*rad)*Math.sin(lam*rad)),y=Math.tan(eps*rad/2)**2,L=L0*rad;
+  const eqt=4/rad*(y*Math.sin(2*L)-2*e*Math.sin(Mr)+4*e*y*Math.sin(Mr)*Math.cos(2*L)-0.5*y*y*Math.sin(4*L)-1.25*e*e*Math.sin(2*Mr));
+  const tst=(((h*60-540+eqt+4*lon)%1440)+1440)%1440,ha=(tst/4-180)*rad,la=lat*rad;
+  const cz=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha);
+  let alt=90-Math.acos(Math.max(-1,Math.min(1,cz)))/rad;
+  const az=((Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))/rad+180)%360+360)%360;
+  if(alt>-1.5)alt+=1.02/Math.tan((alt+10.3/(alt+5.11))*rad)/60;
+  return[alt,az];
+}
+const dayDate=k=>{const d=new Date(2026,9,1+k);return[d.getFullYear(),d.getMonth()+1,d.getDate()]};
+const hzAt=(hz,az)=>{const f=az-AZ0;if(f<0||f>NAZ-1)return 90;const i=Math.floor(f),t=f-i;return i>=NAZ-1?hz[NAZ-1]:hz[i]*(1-t)+hz[i+1]*t};
+function daySun(s,date){
+  let lit=0,day=0,first=null,last=null;const path=[];
+  for(let h=4;h<20;h+=2/60){const[a,z]=sunpos(s.y,s.x,h,date);if(a>-0.833){day+=2;const on=a>hzAt(s.hz,z);if(on){lit+=2;if(first===null)first=h;last=h}path.push([h,a,z,on])}}
+  return{lit,day,first,last,path};
+}
+const hm=m=>{m=Math.round(m);return m<60?`${m} 分`:`${Math.floor(m/60)} 時間 ${String(m%60).padStart(2,"0")} 分`};
+const clock=h=>`${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,"0")}`;
+
+/* skyline + sun path */
+const pano=$("pano");
+function drawPano(){
+  if(!cur)return;
+  const s=cur,W=pano.clientWidth,H=pano.clientHeight,date=dayDate(+$("day").value);
+  const r=daySun(s,date),noon=Math.max(...r.path.map(p=>p[1]),0);
+  const hmax=Math.max(...s.hz);
+  const top=Math.max(hmax+10,noon+8,22),bot=-3;
+  const X=az=>(az-AZ0)/(NAZ-1)*W,Y=a=>H-(a-bot)/(top-bot)*H;
+  let g="";
+  // reference paths: solstice and equinox, faint
+  for(const [dd,lab] of [[[2026,12,22],"冬至"],[[2027,3,20],"春分"]]){
+    const pts=[];for(let h=4;h<20;h+=5/60){const[a,z]=sunpos(s.y,s.x,h,dd);if(a>-1&&z>=AZ0&&z<=AZ0+NAZ-1)pts.push(`${X(z).toFixed(1)},${Y(a).toFixed(1)}`)}
+    if(pts.length>1){g+=`<polyline points="${pts.join(" ")}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-dasharray="2 4"/>`;const last=pts[Math.floor(pts.length/2)].split(",");g+=`<text x="${last[0]}" y="${+last[1]-6}" text-anchor="middle" font-size="12" fill="rgba(255,255,255,.7)">${lab}</text>`}
+  }
+  // ridge
+  const pts=s.hz.map((v,i)=>`${X(AZ0+i).toFixed(1)},${Y(Math.max(v,bot)).toFixed(1)}`).join(" ");
+  g+=`<polygon points="0,${H} ${pts} ${W},${H}" fill="var(--ridge)"/>`;
+  g+=`<polyline points="${pts}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>`;
+  // sun path of the chosen day: lit (gold) and hidden (pale dashed) stretches
+  let seg=[],on=null;const flush=()=>{if(seg.length>1)g+=`<polyline points="${seg.join(" ")}" fill="none" stroke="${on?"var(--sun)":"var(--sunpale)"}" stroke-width="${on?4:2}" ${on?"":'stroke-dasharray="4 5" opacity=".75"'} stroke-linecap="round"/>`};
+  for(const p of r.path){if(p[2]<AZ0||p[2]>AZ0+NAZ-1)continue;const pt=`${X(p[2]).toFixed(1)},${Y(p[1]).toFixed(1)}`;if(p[3]!==on){flush();seg=seg.length?[seg[seg.length-1]]:[];on=p[3]}seg.push(pt)}
+  flush();
+  // hour marks on the path
+  for(const p of r.path){if(Math.abs(p[0]-Math.round(p[0]))>0.01||p[2]<AZ0+4||p[2]>AZ0+NAZ-5)continue;const x=X(p[2]),y=Y(p[1]);g+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${p[3]?"#fff":"rgba(255,255,255,.45)"}"/>`;if(W>520||Math.round(p[0])%2===0)g+=`<text x="${x}" y="${y-9}" text-anchor="middle" font-size="12" fill="#fff" style="paint-order:stroke;stroke:rgba(20,27,43,.6);stroke-width:3px">${Math.round(p[0])}時</text>`}
+  // compass
+  for(const [az,l] of [[120,"東南東"],[135,"南東"],[180,"南"],[225,"南西"],[240,"西南西"]]){if(W<520&&(az===120||az===240))continue;g+=`<text x="${X(az)}" y="${H-8}" text-anchor="middle" font-size="13" fill="rgba(255,255,255,.8)">${l}</text>`}
+  pano.innerHTML=g;
+  const md=`${date[1]}月${date[2]}日`;
+  $("dlab").textContent=md;
+  $("cres").textContent=r.lit===0?`${md}：日が当たらない`:`${md}：日が当たるのは ${hm(r.lit)}（${clock(r.first)}〜${clock(r.last)}）`;
+  $("cmeta").textContent=`${s.k}・標高 ${s.g} m・山がなければ ${hm(r.day)}`+(s.nd>0?`・冬に日が当たらない日 ${s.nd} 日`:"");
+}
+const roP=new ResizeObserver(drawPano);roP.observe(pano);
+$("day").addEventListener("input",drawPano);
+
+function pick(i,scroll){
+  sel=i;cur=D.pts[i];
+  $("cnm").textContent=cur.n;
+  drawPano();centerOn(cur);drawMap();
+  for(const c of document.querySelectorAll("#chips .chip"))c.setAttribute("aria-pressed",String(+c.dataset.i===i));
+  history.replaceState(null,"","#p"+i);
+  if(scroll)pano.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
+}
+
+/* map with zoom */
+const cv=$("map"),cx=cv.getContext("2d"),img=new Image();
+const Z={s:1,tx:0,ty:0};
+function base(){const m=D.map,k=Math.cos((m.lat0+m.lat1)/2*Math.PI/180),W=cv.width,H=Math.round(W*(m.lat1-m.lat0)/((m.lon1-m.lon0)*k));return{W,H,bx:lon=>(lon-m.lon0)/(m.lon1-m.lon0)*W,by:lat=>(m.lat1-lat)/(m.lat1-m.lat0)*H}}
+function clampZ(){const B=base();Z.s=Math.min(10,Math.max(1,Z.s));Z.tx=Math.min(0,Math.max(B.W-B.W*Z.s,Z.tx));Z.ty=Math.min(0,Math.max(B.H-B.H*Z.s,Z.ty));cv.classList.toggle("zoomed",Z.s>1.001)}
+function zoomAt(f,px,py){const s0=Z.s;Z.s=Math.min(10,Math.max(1,Z.s*f));const r=Z.s/s0;Z.tx=px-(px-Z.tx)*r;Z.ty=py-(py-Z.ty)*r;clampZ();drawMap()}
+const ramp=m=>{const t=Math.min(1,m/240),c=[[28,31,74],[90,61,138],[192,86,122],[242,177,52]],u=t*3,i=Math.min(2,Math.floor(u)),f=u-i,a=c[i],b=c[i+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
+function drawMap(){
+  if(!D||!img.complete)return;
+  const B=base();if(cv.height!==B.H)cv.height=B.H;
+  cx.fillStyle="#d6e2e8";cx.fillRect(0,0,B.W,B.H);cx.imageSmoothingQuality="high";
+  cx.drawImage(img,Z.tx,Z.ty,B.W*Z.s,B.H*Z.s);
+  const X=lon=>B.bx(lon)*Z.s+Z.tx,Y=lat=>B.by(lat)*Z.s+Z.ty,r=2.2+Math.min(3,(Z.s-1)*.5);
+  const order=D.order;
+  for(const i of order){const p=D.pts[i],x=X(p.x),y=Y(p.y);if(x<-5||y<-5||x>B.W+5||y>B.H+5)continue;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=ramp(p.m);cx.fill()}
+  if(cur){const x=X(cur.x),y=Y(cur.y);cx.beginPath();cx.arc(x,y,r+7,0,7);cx.lineWidth=3;cx.strokeStyle="#111";cx.stroke();cx.lineWidth=1.5;cx.strokeStyle="#fff";cx.stroke()}
+}
+const ptrs=new Map();let drag=null,pinch=null;
+const cpos=e=>{const b=cv.getBoundingClientRect(),k=cv.width/b.width;return[(e.clientX-b.left)*k,(e.clientY-b.top)*k]};
+function hit(mx,my){const B=base(),k=cv.width/cv.getBoundingClientRect().width;let best=-1,bd=(14*k)**2;D.pts.forEach((p,i)=>{const d=(B.bx(p.x)*Z.s+Z.tx-mx)**2+(B.by(p.y)*Z.s+Z.ty-my)**2;if(d<bd){bd=d;best=i}});return best}
+cv.addEventListener("wheel",e=>{if(!D)return;e.preventDefault();const[px,py]=cpos(e);zoomAt(Math.exp(-e.deltaY*0.0015),px,py)},{passive:false});
+cv.addEventListener("dblclick",e=>{if(!D)return;const[px,py]=cpos(e);zoomAt(2,px,py)});
+cv.addEventListener("pointerdown",e=>{if(!D)return;ptrs.set(e.pointerId,cpos(e));if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:Z.s};drag=null}else if(ptrs.size===1){const[px,py]=cpos(e);drag={x:px,y:py,tx:Z.tx,ty:Z.ty,moved:false,touch:e.pointerType==="touch"}}});
+cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,cpos(e));
+  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];zoomAt(pinch.s*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d/Z.s,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+  if(drag){const[px,py]=cpos(e);if(Math.hypot(px-drag.x,py-drag.y)>6)drag.moved=true;if(drag.moved&&!(drag.touch&&Z.s<=1.001)){cv.setPointerCapture(e.pointerId);cv.classList.add("drag");Z.tx=drag.tx+px-drag.x;Z.ty=drag.ty+py-drag.y;clampZ();drawMap()}}});
+function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.classList.remove("drag");if(drag&&!drag.moved&&!pinch&&e.type==="pointerup"){const i=hit(drag.x,drag.y);if(i>=0)pick(i,true)}if(ptrs.size===0){drag=null;pinch=null}}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+$("zi").onclick=()=>zoomAt(2,cv.width/2,cv.height/2);$("zo").onclick=()=>zoomAt(.5,cv.width/2,cv.height/2);$("zr").onclick=()=>{Z.s=1;Z.tx=0;Z.ty=0;clampZ();drawMap()};
+function centerOn(p){if(Z.s<=1.001)return;const B=base(),x=B.bx(p.x)*Z.s+Z.tx,y=B.by(p.y)*Z.s+Z.ty;if(x>20&&y>20&&x<B.W-20&&y<B.H-20)return;Z.tx=B.W/2-B.bx(p.x)*Z.s;Z.ty=B.H/2-B.by(p.y)*Z.s;clampZ()}
+
+/* list */
+function renderList(){
+  const q=$("q").value.trim();
+  const rows=D.rank.map((i,r)=>[i,r]).filter(([i])=>!q||D.pts[i].n.includes(q));
+  $("list").innerHTML=rows.slice(0,shown).map(([i,r])=>{const p=D.pts[i];return`<button class="row" data-i="${i}"><span class="k">${r+1}</span><span>${esc(p.n)}<small>${esc(p.k)}・標高 ${p.g} m</small></span><span class="r">${p.m===0?"日が当たらない":hm(p.m)}</span></button>`}).join("")+(rows.length>shown?`<button class="row" id="more"><span></span><span>もっと見る</span><span></span></button>`:"")||`<p class="note" style="padding:10px 4px">見つかりません。別の書き方で探してください。</p>`;
+}
+$("q").addEventListener("input",()=>{shown=60;renderList()});
+$("list").addEventListener("click",e=>{if(e.target.closest("#more")){shown+=100;renderList();return}const b=e.target.closest("[data-i]");if(b)pick(+b.dataset.i,true)});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)pick(+b.dataset.i,false)});
+$("cmp").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)pick(+b.dataset.i,true)});
+
+function render(){
+  const M=D.meta;
+  $("figs").innerHTML=`<div class="fg"><b>${M.n_all.toLocaleString()}</b><span>調べた集落</span></div><div class="fg"><b class="s">${M.n_zero}</b><span>冬至に日が当たらない</span></div><div class="fg"><b>${M.n_lt60}</b><span>冬至の日照 1 時間未満</span></div>`;
+  $("mapnote").textContent=M.mapnote;
+  const ex=D.examples;
+  $("chips").innerHTML=ex.map(([i,l])=>`<button class="chip" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join("");
+  const N=D.names;
+  if(N){
+    const row=(lab,v,col,note)=>`<div class="cm"><span>${esc(lab)}</span><i style="width:${Math.min(100,v/N.scale*100)}%;background:${col}"></i><span>${hm(v)}${note?"":""}</span></div>`;
+    $("cmp").innerHTML=row("日向など",N.med_sunny,"var(--sun)")+row("日影など",N.med_shady,"#5a3d8a")+row("その近所（日向）",N.ctrl_sunny,"#c9ced8")+row("その近所（日影）",N.ctrl_shady,"#c9ced8");
+    $("nnote").textContent=N.note;
+  }
+  renderList();
+  const h=location.hash.match(/^#p(\d+)$/);
+  pick(h&&D.pts[+h[1]]?+h[1]:ex.length?ex[0][0]:0,false);
+}
+
+async function boot(){
+  const r=await fetch("data.json");const rd=r.body.getReader();let got=0;const parts=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("load").textContent=`データを読み込み中 ${(got/1048576).toFixed(1)} MB`}
+  D=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  // decode skylines: base64 bytes, value = (deg + 5) * 4
+  for(const p of D.pts){const b=atob(p.h);p.hz=Array.from(b,c=>c.charCodeAt(0)/4-5);delete p.h}
+  $("load").textContent="";
+  img.onload=drawMap;img.src="jp.png";
+  render();
+}
+boot().catch(()=>{$("load").textContent="データを読み込めませんでした。ページを開き直してください。"});
+window.addEventListener("resize",()=>drawMap());
+}
+</script>
+</body>
+</html>
